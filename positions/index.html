@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Supercars Position Race</title>
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <div id="flag" class="flag" role="status" aria-live="assertive"><span id="flagtext" class="flag-text">SAFETY CAR</span><span id="flaglap" class="flag-lap"></span></div>
+      <header class="top">
+        <div class="title">
+          <h1 id="title">Running order</h1>
+          <p id="sub">Every car's position and gap to the leader at each timing line</p>
+        </div>
+        <label class="picker"><span>Race</span><select id="race" aria-label="Choose a race"></select></label>
+        <div class="lapbox"><span>Lap</span><strong id="lap">–</strong><em id="line">Sector 1</em></div>
+      </header>
+      <main class="stage">
+        <div class="axis" aria-hidden="true">
+          <span>Leader</span><span class="axis-mid">← further behind the leader</span><span>1 lap down</span>
+        </div>
+        <div id="rows" class="rows" role="list" aria-label="Running order"></div>
+        <p id="status" class="status">Connecting to Tableau…</p>
+      </main>
+      <footer class="controls">
+        <button id="play" type="button" class="play" aria-label="Play">▶</button>
+        <div class="speeds" role="group" aria-label="Playback speed">
+          <button type="button" data-speed="0.5">½ lap/s</button>
+          <button type="button" data-speed="1" class="on">1 lap/s</button>
+          <button type="button" data-speed="2">2 laps/s</button>
+          <button type="button" data-speed="5">5 laps/s</button>
+        </div>
+        <div class="scrubwrap"><div id="bands" class="bands" aria-hidden="true"></div><input id="scrub" class="scrub" type="range" min="1" max="2" step="0.01" value="1" aria-label="Lap" /></div>
+      </footer>
+      <p class="note" id="note">Bars: 130 s minus the gap to the leader, so the leader has the longest bar and a lapped car a stub. The order updates at every timing line (the end of sector 1, sector 2 and each lap), in the order cars cross it; bars slide between lines. Yellow banner and timeline band = Safety Car (Supercars has no Virtual Safety Car).</p>
+    </div>
+    <script>window.WEB_DATA = {"id": "federated.0v8sc2026pos00000000000001", "perRace": true};</script>
+    <script src="../shared/shim.js"></script>
+    <script src="src/app.js"></script>
+  </body>
+</html>

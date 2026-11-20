@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Supercars 2026 Race Replays</title>
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <div id="vsc" class="vsc" role="status" aria-live="assertive">
+        <span id="vsctext" class="vsc-text">SAFETY CAR</span><span id="vscsub" class="vsc-sub"></span>
+      </div>
+      <header class="top">
+        <div class="title">
+          <h1 id="racetitle">Supercars 2026 Race Replays</h1>
+          <p id="racesub">Race replay from lap and sector timing</p>
+        </div>
+        <label class="picker"><span>Race</span><select id="race" aria-label="Choose a race"></select></label>
+        <div class="lapbox"><span>Lap</span><strong id="lap">–</strong></div>
+        <div class="lapbox"><span>Race time</span><strong id="clock">0:00</strong></div>
+      </header>
+
+      <aside class="tower" aria-label="Leaderboard">
+        <div class="tower-head"><span>Pos</span><span>Driver</span><span id="gaphead">Gap</span></div>
+        <ol id="board"></ol>
+      </aside>
+
+      <main class="stage">
+        <canvas id="track" aria-label="Circuit map with every car's live position"></canvas>
+        <div id="tip" class="tip" hidden></div>
+        <section class="feed" aria-label="Race feed">
+          <h2>Race feed</h2>
+          <ol id="feed" aria-live="polite"></ol>
+        </section>
+        <p id="status" class="status" hidden></p>
+      </main>
+
+      <footer class="controls">
+        <button id="play" type="button" class="play" aria-label="Play">▶</button>
+        <div class="speeds" role="group" aria-label="Playback speed" id="speeds"></div>
+        <div class="scrub">
+          <div id="bands" class="bands" aria-hidden="true"></div>
+          <input id="time" type="range" min="-5" max="5100" step="0.1" value="-5" aria-label="Race time" />
+        </div>
+        <label class="chk"><input id="labels" type="checkbox" checked /> Labels</label>
+      </footer>
+      <p class="note" id="note">Data: Natsoft lap and sector times.</p>
+    </div>
+    <!-- Tableau Extensions API library. Injected into the package by the builder at this exact path;
+         it is not part of the workspace source. Must load before app.js. -->
+    <script>window.WEB_DATA = {"id": "federated.0v8sc2026laps0000000000001", "perRace": true};</script>
+    <script src="../shared/shim.js"></script>
+    <script src="src/vendor/tracks.js"></script>
+    <script src="src/app.js"></script>
+  </body>
+</html>

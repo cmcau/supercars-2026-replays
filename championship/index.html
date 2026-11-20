@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Supercars Championship</title>
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <div id="banner" class="banner" role="status" aria-live="polite"><span id="bannertext"></span></div>
+      <header class="top">
+        <div class="title">
+          <h1 id="title">Championship standings</h1>
+          <p id="sub">How the 2026 drivers' championship unfolded, race by race</p>
+        </div>
+        <div class="phase" id="phase">Sprint Cup</div>
+        <div class="racebox"><span>After</span><strong id="raceno">Race 1</strong><em id="event">–</em></div>
+      </header>
+      <main class="stage">
+        <section class="board" aria-label="Championship leaderboard">
+          <div class="head"><span>Pos</span><span>Driver</span><span>Points</span><span class="r">Race</span></div>
+          <div id="rows" class="rows" role="list"></div>
+        </section>
+        <section class="chart" aria-label="Points through the season">
+          <div class="charthead">
+            <h2 id="charttitle">Points through the season</h2>
+            <div class="toggle" role="group" aria-label="Line chart measure">
+              <button type="button" data-mode="points" class="on">Points</button>
+              <button type="button" data-mode="rank">Position</button>
+            </div>
+          </div>
+          <div id="plot" class="plot"><svg id="svg" role="img" aria-label="Line chart of championship points after each race"></svg>
+            <div id="tip" class="tip" hidden></div></div>
+        </section>
+        <p id="status" class="status">Connecting to Tableau…</p>
+      </main>
+      <footer class="controls">
+        <button id="play" type="button" class="play" aria-label="Play">▶</button>
+        <div class="speeds" role="group" aria-label="Playback speed">
+          <button type="button" data-speed="0.5">½ race/s</button>
+          <button type="button" data-speed="1" class="on">1 race/s</button>
+          <button type="button" data-speed="2">2 races/s</button>
+        </div>
+        <div class="scrubwrap"><div id="rounds" class="rounds" aria-hidden="true"></div>
+          <input id="scrub" class="scrub" type="range" min="1" max="34" step="0.01" value="1" aria-label="Race" /></div>
+      </footer>
+      <p class="note">Official championship points from supercars.com after every race, fastest-lap bonuses and penalties included. After Bathurst the top 10 go into the Finals Series: their points are re-seeded after Bathurst, the Gold Coast and Sandown, which is why their lines jump. Click a driver (row or line) to keep them highlighted.</p>
+    </div>
+    <script>window.WEB_DATA = {"id": "federated.0v8sc2026champ000000000001", "perRace": false};</script>
+    <script src="../shared/shim.js"></script>
+    <script src="src/app.js"></script>
+  </body>
+</html>
