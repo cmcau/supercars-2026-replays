@@ -44,24 +44,58 @@
     return (lo + (f - a[lo]) / ((a[hi] - a[lo]) || 1)) * REF.step;
   }
 
+  // A long stop (garage time) sits inside the pit-in lap's last sector or the pit-out lap's first sector. Stretching
+  // that sector evenly would crawl the car round the track, so instead it drives the sector at a normal pace and waits
+  // at the pit box: before the line on a pit-in lap, just after it on a pit-out lap.
+  var PIT_BOX_IN = 0.985, PIT_BOX_OUT = 0.005;
+  function sectorHold(lap, k) {           // {drive: s of driving, hold: s parked, at: 'end' | 'start'} or null
+    var s = lap.s[k], normal = REF.sectors[k] * 1.3 + 25;
+    if (s <= normal + 90) { return null; }         // ordinary stops keep the even stretch; only garage time is held
+    if (k === 2 && lap.pitIn) { return { drive: normal, hold: s - normal, at: 'end' }; }
+    if (k === 0 && lap.pitOut && !lap.pitIn) { return { drive: normal, hold: s - normal, at: 'start' }; }
+    return null;
+  }
+  // reference-lap time (within sector k) of the pit box
+  function boxRefT(k, at) { return Math.max(refSecStart[k], Math.min(refSecStart[k] + REF.sectors[k], refTimeAtFrac(at === 'end' ? PIT_BOX_IN : PIT_BOX_OUT))); }
+
   // Car time into a lap -> fraction of the lap, stretching each reference sector to the car's real sector time.
   function lapFrac(lap, tau) {
     var s = lap.s, acc = 0;
     for (var k = 0; k < 3; k++) {
       if (tau <= acc + s[k] || k === 2) {
-        var u = Math.max(0, Math.min(1, (tau - acc) / s[k]));
-        return refFracAt(refSecStart[k] + u * REF.sectors[k]);
+        var x = Math.max(0, Math.min(s[k], tau - acc)), h = sectorHold(lap, k), rt;
+        if (!h) {
+          rt = refSecStart[k] + (x / s[k]) * REF.sectors[k];
+        } else {
+          var box = boxRefT(k, h.at), r0 = refSecStart[k], r1 = r0 + REF.sectors[k];
+          if (h.at === 'end') {            // drive to the box, wait, then the last metres to the line
+            var d1 = h.drive * (box - r0) / REF.sectors[k];
+            rt = x <= d1 ? r0 + (x / d1) * (box - r0)
+               : x <= d1 + h.hold ? box
+               : box + ((x - d1 - h.hold) / (h.drive - d1)) * (r1 - box);
+          } else {                         // from the line to the box, wait, then drive the rest of the sector
+            var d0 = h.drive * (box - r0) / REF.sectors[k];
+            rt = x <= d0 ? r0 + (x / (d0 || 1)) * (box - r0)
+               : x <= d0 + h.hold ? box
+               : box + ((x - d0 - h.hold) / (h.drive - d0)) * (r1 - box);
+          }
+        }
+        return refFracAt(rt);
       }
       acc += s[k];
     }
     return 1;
   }
 
-  function lapTimeAtFrac(lap, f) {        // inverse of lapFrac
+  function lapTimeAtFrac(lap, f) {        // inverse of lapFrac (at the pit box: the moment the car arrives there)
     var rt = refTimeAtFrac(f), acc = 0;
     for (var k = 0; k < 3; k++) {
       if (rt <= refSecStart[k] + REF.sectors[k] || k === 2) {
-        return acc + ((rt - refSecStart[k]) / REF.sectors[k]) * lap.s[k];
+        var h = sectorHold(lap, k), r0 = refSecStart[k], u = (rt - r0) / REF.sectors[k];
+        if (!h) { return acc + u * lap.s[k]; }
+        var box = boxRefT(k, h.at), dBox = h.drive * (box - r0) / REF.sectors[k];
+        if (rt <= box) { return acc + dBox * (rt - r0) / ((box - r0) || 1); }
+        return acc + dBox + h.hold + (h.drive - dBox) * (rt - box) / ((r0 + REF.sectors[k] - box) || 1);
       }
       acc += lap.s[k];
     }
